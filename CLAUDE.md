@@ -9,8 +9,8 @@ cHQ FOLIO Exchange Recipe (called FOLIOHQ until 28 Oct 2026) is the home of the 
 - `recipes/chq-academic/<version>.yaml`: the recipe, one file per version, in the layout FOLIO-Exchange's recipe library reads. This is the source; FOLIO-Exchange ships a copy in `src/folio_exchange/recipes/chq-academic/`.
 - `docs/setup.md` (the route to go live), `docs/layout.md` (every column and where it comes from), `docs/HANDOFF.md` (status).
 - `examples/feeds/chq.yaml` (a commented feed file) and `examples/reference-eureka/` (a site that runs on FOLIO's public Eureka test system).
-- `tests/`: the recipe validated by FOLIO-Exchange, the examples run against a mock FOLIO, `docs/layout.md` checked against the recipe, the shipped copy checked against the source, and byte parity with the legacy tool.
-- `legacy/`: `folio-chq-extract`, the original one-vendor tool, kept as a fallback until FOLIO-Exchange makes its first real delivery. It has its own `CLAUDE.md`. Fix it only when a bug blocks a library still running it.
+- `tests/`: the recipe validated by FOLIO-Exchange, the examples run against a mock FOLIO, `docs/layout.md` checked against the recipe, the shipped copy checked against the source, and the output files compared byte for byte with `tests/expected/` on a fixed day (`tests/conftest.py`).
+- `folio-chq-extract`, the one-vendor tool this repository started as, was retired and removed from `legacy/` on 8 Dec 2026. Its last version is in commit `18b9767`; nothing here has to match it.
 
 **The link collectionHQ uses:** MARC 999 ff $i = the FOLIO instance UUID = the `Bib record ID` column (`instance_id`). 001 = instance HRID. FOLIO-Exchange enforces both on every record.
 
@@ -19,18 +19,16 @@ cHQ FOLIO Exchange Recipe (called FOLIOHQ until 28 Oct 2026) is the home of the 
 From the repository root:
 
 ```bash
-pip install -r requirements-dev.txt   # FOLIO-Exchange from GitHub (main), the legacy tool, pytest, ruff
-pytest -q                             # recipe tests, offline against the legacy tool's mock FOLIO
+pip install -r requirements-dev.txt   # FOLIO-Exchange from GitHub (main), pytest, ruff, time-machine
+pytest -q                             # recipe tests, offline against tests/mock_folio.py
 ruff check .
 folio-exchange recipes validate recipes/chq-academic/1.0.0.yaml
 folio-exchange recipes summary chq-academic    # the one-page layout for collectionHQ
 ```
 
-The legacy tool's tests run from `legacy/`: `pip install -e '.[dev]'`, then `pytest -q`.
-
 ## Changing the recipe
 
-- **Versioning:** a minor or patch version must not change a byte of the output. Anything collectionHQ would notice (a column added, removed, renamed or moved, a delimiter, empty value, date format, file name or the link) is a new major version. Add a new `<version>.yaml` with a `changelog` entry; never edit a released version's output.
+- **Versioning:** a minor or patch version must not change a byte of the output. Anything collectionHQ would notice (a column added, removed, renamed or moved, a delimiter, empty value, date format, file name or the link) is a new major version. Add a new `<version>.yaml` with a `changelog` entry; never edit a released version's output. `tests/test_output.py` fails when the files' bytes change; update `tests/expected/` only for a change collectionHQ should see, and say why.
 - **One source:** change the recipe here first, then copy the folder unchanged into FOLIO-Exchange in a pull request there. `tests/test_recipe.py` fails when a file FOLIO-Exchange ships differs from this one.
 - **Docs follow the recipe:** update `docs/layout.md` in the same change (a test compares its column table with the newest 1.x), and the recipe's `README.md` version table.
 - **Local or shared:** a change one library needs goes in its feed file (`filters`, `options`, `outputs`, `delivery`). Only what collectionHQ wants from every library belongs in the recipe.
@@ -42,10 +40,10 @@ The legacy tool's tests run from `legacy/`: `pip install -e '.[dev]'`, then `pyt
 - **Never read or export patron data.** Loans are read only for item, dates, renewal count and status.
 - **Secrets** come only from environment variables or the OS keyring. Never put them in recipes, feed or site files, logs, commits or chat. Tests never touch the real keyring.
 - **Signing in:** do not sign in to a production service (FOLIO tenant, collectionHQ SFTP) with a password yourself. Give the person a command to run, and read only its output.
-- **This repo is public.** Never commit credentials, `config.yaml`, `site.yaml` or `feeds/` outside `examples/`, `.env`, cache data or output files, or personal names and emails. Commits use the GitHub noreply address.
+- **This repo is public.** Never commit credentials, `config.yaml`, `site.yaml` or `feeds/` outside `examples/`, `.env`, cache data or output files (the mock FOLIO's in `tests/expected/` excepted), or personal names and emails. Commits use the GitHub noreply address.
 - **Recipes stay declarative:** no executable code in recipes.
 
-## FOLIO API facts the recipe and both tools depend on
+## FOLIO API facts the recipe and FOLIO-Exchange depend on
 
 These were verified against folio-org module descriptors and RAML/OpenAPI in Oct 2026: mod-inventory-storage, mod-source-record-storage, mod-circulation-storage, mod-login, mod-login-keycloak and data-import-raml-storage. To re-check, clone those repos and grep `descriptors/ModuleDescriptor-template.json` and `ramls/`.
 

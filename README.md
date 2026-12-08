@@ -40,13 +40,13 @@ A recipe update never touches a library's feed file, and a change collectionHQ w
 
 ## Status
 
-- **The recipe** (1.0.0) reproduces the layout collectionHQ's implementation team gave in October 2026. Tests check that FOLIO-Exchange writes it byte for byte the same as the legacy tool.
-- **FOLIO-Exchange** is in development (0.1.0.dev0) and installs from GitHub. It has run against FOLIO's public Eureka test system; the legacy tool ran against both the Okapi and Eureka ones.
-- **Nothing has been delivered to collectionHQ yet**, and neither tool has run against a library's own tenant. Status, open questions and next steps are in [docs/HANDOFF.md](docs/HANDOFF.md).
+- **The recipe** (1.0.0) reproduces the layout collectionHQ's implementation team gave in October 2026. Tests check FOLIO-Exchange's files byte for byte against saved copies, which matched the original tool's files when it was retired.
+- **FOLIO-Exchange** is in development (0.1.0.dev0) and installs from GitHub. It has run against FOLIO's public Eureka test system; `folio-chq-extract`, the original tool, ran against both the Okapi and Eureka ones.
+- **The first library's first delivery** went out through FOLIO-Exchange on 12 Nov 2026. Status, open questions and next steps are in [docs/HANDOFF.md](docs/HANDOFF.md).
 
-## The legacy tool
+## The original tool
 
-[legacy/](legacy/) holds `folio-chq-extract`, the one-vendor tool this repository started as. It writes the same two files, and stays installable and tested as a fallback until FOLIO-Exchange makes its first real delivery. New setups should use FOLIO-Exchange; [legacy/README.md](legacy/README.md#moving-to-folio-exchange) explains how to move.
+This repository started as `folio-chq-extract`, a one-vendor tool that wrote the same two files. It was kept in `legacy/` as a fallback until FOLIO-Exchange's first real delivery, and was retired and removed on 8 Dec 2026. Its last version is in commit [18b9767](https://github.com/ByYudkowskysTentacle/cHQ-FOLIO-Exchange-Recipe/tree/18b9767/legacy).
 
 ## Repository layout
 
@@ -54,8 +54,7 @@ A recipe update never touches a library's feed file, and a change collectionHQ w
 recipes/chq-academic/   the recipe: one file per version, plus notes on changing it
 examples/               a commented feed file, and a site that runs on FOLIO's public test system
 docs/                   the setup guide, the file layout, and status and open questions
-tests/                  the recipe on FOLIO-Exchange, and byte parity with the legacy tool
-legacy/                 folio-chq-extract, the original tool, with its own tests
+tests/                  the recipe on FOLIO-Exchange, and its files against tests/expected/
 ```
 
 ## Development
@@ -63,12 +62,12 @@ legacy/                 folio-chq-extract, the original tool, with its own tests
 From the repository root:
 
 ```bash
-pip install -r requirements-dev.txt   # FOLIO-Exchange from GitHub, the legacy tool, pytest and ruff
+pip install -r requirements-dev.txt   # FOLIO-Exchange from GitHub, pytest, ruff and time-machine
 pytest -q                             # the recipe tests; they run offline against a mock FOLIO
 ruff check .
 ```
 
-The legacy tool's own tests run from `legacy/` (see [legacy/README.md](legacy/README.md#development)). Notes for AI coding assistants are in [CLAUDE.md](CLAUDE.md).
+Notes for AI coding assistants are in [CLAUDE.md](CLAUDE.md).
 
 Contributions are welcome, especially reports of what your collectionHQ implementation asked for. See [CONTRIBUTING.md](CONTRIBUTING.md).
 

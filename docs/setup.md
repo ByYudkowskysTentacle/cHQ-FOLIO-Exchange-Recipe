@@ -190,4 +190,4 @@ Every run is recorded: `folio-exchange history` lists runs, `history --show <num
 
 ## Moving from the legacy tool
 
-A library running `folio-chq-extract` follows the same steps. [legacy/README.md](../legacy/README.md#moving-to-folio-exchange) lists what carries over and what to set up again.
+A library still running `folio-chq-extract`, retired on 8 Dec 2026, follows the same steps. What carries over and what to set up again is in [legacy/README.md](https://github.com/ByYudkowskysTentacle/cHQ-FOLIO-Exchange-Recipe/blob/18b9767/legacy/README.md#moving-to-folio-exchange), in the last commit that had it.
