@@ -2,17 +2,19 @@
 
 _Last updated: 27 October 2026, when the repository became the home of the `chq-academic` recipe._
 
+_8 December 2026: `folio-chq-extract` is retired and removed (step 5 below). The rest of this page has not been brought up to date since 27 October._
+
 ## Where things stand
 
-On 27 Oct 2026 this repository (then FOLIOHQ; renamed cHQ FOLIO Exchange Recipe on 28 Oct 2026) changed from a tool into the home of the **collectionHQ Academic recipe for [FOLIO-Exchange](https://github.com/ByYudkowskysTentacle/FOLIO-Exchange)** and its documentation. The first library's go-live now runs on FOLIO-Exchange. The original tool, `folio-chq-extract`, moved to `legacy/` and stays installable and tested as a fallback until FOLIO-Exchange makes its first real delivery.
+On 27 Oct 2026 this repository (then FOLIOHQ; renamed cHQ FOLIO Exchange Recipe on 28 Oct 2026) changed from a tool into the home of the **collectionHQ Academic recipe for [FOLIO-Exchange](https://github.com/ByYudkowskysTentacle/FOLIO-Exchange)** and its documentation. The first library's go-live now runs on FOLIO-Exchange. The original tool, `folio-chq-extract`, moved to `legacy/` as a fallback until FOLIO-Exchange's first real delivery, and was retired on 8 Dec 2026.
 
 **Nothing has been delivered to collectionHQ yet, and neither tool has run against the library's own tenant.** The collectionHQ SFTP login is confirmed (see below).
 
 | Piece | State |
 | --- | --- |
-| Recipe `chq-academic` 1.0.0 | Reproduces the layout collectionHQ gave in Oct 2026. Validated by FOLIO-Exchange, and byte-identical to the legacy tool's output on the mock FOLIO (checked in CI). FOLIO-Exchange ships the same file. |
+| Recipe `chq-academic` 1.0.0 | Reproduces the layout collectionHQ gave in Oct 2026. Validated by FOLIO-Exchange, and its files on the mock FOLIO are checked in CI byte for byte against saved copies, which matched the legacy tool's output. FOLIO-Exchange ships the same file. |
 | FOLIO-Exchange | 0.1.0.dev0, unreleased; installs from GitHub. 177 offline tests. Run on 26 Oct 2026 against FOLIO's public Eureka Snapshot system: `check`, a full sync of 10,000 MARC records in 30 seconds, a held first delivery, `release`, then a delta run of under 4 seconds. Its own status is in its `docs/notes.md`. |
-| Legacy tool | 30 offline tests. Smoke-tested on 23 Oct 2026 against FOLIO's Sunflower-on-Okapi and Eureka Snapshot systems; every file parsed, and every item row linked to a bib. |
+| Legacy tool | Retired and removed on 8 Dec 2026; the last version is in commit `18b9767`. Smoke-tested on 23 Oct 2026 against FOLIO's Sunflower-on-Okapi and Eureka Snapshot systems; every file parsed, and every item row linked to a bib. |
 | Docs | [setup.md](setup.md) (the route to go live), [layout.md](layout.md) (what collectionHQ receives), [the recipe's notes](../recipes/chq-academic/README.md) (how to change it). |
 
 ## Requirements as given by the library
@@ -46,7 +48,7 @@ The general list, for any library, is in [layout.md](layout.md#confirm-with-coll
 
 - **Host:** `sftp.us.collectionhq.com`, port 22 (AWS Transfer Family). `ftp.collectionhq.com` is plain FTP only.
 - **Account:** a password service account, described as upload-only, so the recipe uses `upload_mode: direct`. Listing the login folder works; it holds `.bash_logout`, `.bashrc`, `.profile`, `.ssh`, `holds`, `transactions`.
-- **Login test:** `folio-chq check --sftp` succeeded on 26 Oct 2026. The password is in Windows Credential Manager on the setup PC under the legacy tool's name (`folio-chq-sftp`). FOLIO-Exchange keeps its own entry, so `folio-exchange init` (or `secret set chq`) stores it again.
+- **Login test:** `folio-chq check --sftp` succeeded on 26 Oct 2026. The password is in Windows Credential Manager on the setup PC under the legacy tool's name (`folio-chq-sftp`). FOLIO-Exchange keeps its own entry, so `folio-exchange init` (or `secret set chq`) stores it again. The legacy tool's entries (`folio-chq-sftp`, `folio-chq-folio`) can be deleted now.
 
 ## Questions for the library
 
@@ -62,10 +64,8 @@ The general list, for any library, is in [layout.md](layout.md#confirm-with-coll
 2. **Send cHQ a sample** and the layout page (`folio-exchange recipes summary chq`), and settle the open questions above. Adjust the feed file; recipe changes should be rare.
 3. **First delivery:** `run chq`, then `release chq` once cHQ has confirmed the folder and host key. cHQ accepting it is gate 1 of the FOLIO-Exchange roadmap.
 4. **Schedule** the hourly task (`folio-exchange schedule`) on the library PC, as the user that holds the Credential Manager entries, and set up alerts.
-5. **Retire the legacy tool** once cHQ has accepted a delivery from FOLIO-Exchange: remove `legacy/`, `tests/test_parity.py` and the legacy CI job, and keep a tag on the last commit that has it.
+5. **Retire the legacy tool:** done on 8 Dec 2026. `legacy/`, `tests/test_parity.py` and the legacy CI job are removed, and `tests/test_output.py` checks the files against saved copies instead. The last commit with the tool is `18b9767`.
 6. **Community:** add issue templates, and post to the FOLIO community (the Reporting SIG and the #reporting Slack channel), since other cHQ libraries may help confirm the layout.
-
-**Fallback.** If FOLIO-Exchange is blocked when the library is ready to deliver, the legacy tool sends the same files: see [legacy/README.md](../legacy/README.md).
 
 ## Ideas and backlog (not started)
 

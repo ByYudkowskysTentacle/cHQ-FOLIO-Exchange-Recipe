@@ -7,5 +7,5 @@ Thanks for helping. Libraries often find gaps first, so issues and pull requests
 - **Docs:** corrections to the setup guide or the layout are welcome, especially from a library that has just gone through them.
 - **Problems running FOLIO-Exchange:** open the issue in [FOLIO-Exchange](https://github.com/ByYudkowskysTentacle/FOLIO-Exchange/issues). Include your FOLIO release (for example Sunflower or Trillium), whether you run Okapi or Eureka, and the `run-report.json` from the failed run, with anything sensitive removed.
 - **Tests:** `pip install -r requirements-dev.txt`, then `ruff check .` and `pytest -q`. They run offline against a mock FOLIO.
-- **The legacy tool** (`legacy/`) takes bug fixes only, with a regression test.
+- **Output files:** `tests/expected/` holds the exact files the recipe writes from the mock FOLIO. A pull request that changes them must say why, since collectionHQ would receive the same change.
 - Never commit real settings files, credentials or patron data.

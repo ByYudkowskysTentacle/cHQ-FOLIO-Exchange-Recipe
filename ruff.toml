@@ -1,4 +1,4 @@
-# The root tests. The legacy tool keeps its own settings in legacy/pyproject.toml.
+# Lint settings for the tests.
 line-length = 120
 target-version = "py310"
 

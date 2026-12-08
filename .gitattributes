@@ -1,0 +1,2 @@
+# The saved output files are compared byte for byte: never convert their line endings.
+tests/expected/** binary

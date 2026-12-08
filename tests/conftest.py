@@ -3,9 +3,13 @@ import sys
 from datetime import datetime, timedelta, timezone
 
 import pytest
+import time_machine
 
-ROOT = pathlib.Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "legacy" / "tests"))   # the mock FOLIO both tools are tested against
+sys.path.insert(0, str(pathlib.Path(__file__).parent))   # mock_folio
+
+# The day every test that uses the mock FOLIO runs on, so the files' names, the loan window and the loan dates
+# marked RECENT are the same on every run and tests/expected/ can hold the exact bytes.
+TODAY = datetime(2026, 6, 15, 12, 0, tzinfo=timezone.utc)
 
 
 @pytest.fixture(autouse=True)
@@ -23,12 +27,19 @@ def no_real_secrets_in_env(monkeypatch):
 
 
 @pytest.fixture
-def folio():
-    """A running mock FOLIO with the legacy tool's fixture data; loan dates marked RECENT are made relative to now."""
+def fixed_clock():
+    """The clock starts at TODAY and keeps running, for FOLIO-Exchange and the mock FOLIO alike."""
+    with time_machine.travel(TODAY, tick=True):
+        yield TODAY
+
+
+@pytest.fixture
+def folio(fixed_clock):
+    """A running mock FOLIO with the default fixture data; loan dates marked RECENT are made relative to TODAY."""
     from mock_folio import MockFolio, default_data
 
     def recent(days):
-        return (datetime.now(timezone.utc) - timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        return (fixed_clock - timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%SZ")
 
     data = default_data()
     for loan in data["loans"]:
